@@ -1,9 +1,10 @@
 <?php
-$server = 'localhost';
-$user = 'root';
-$password = '';
-$db = 'employees_department';
+$server = getenv('DB_HOST') ?: 'localhost';
+$user = getenv('DB_USER') ?: 'root';
+$password = getenv('DB_PASSWORD') ?: '';
+$db = getenv('DB_NAME') ?: 'sr_teamdesk';
 
+mysqli_report(MYSQLI_REPORT_OFF);
 $con = mysqli_connect($server, $user, $password, $db);
 if (!$con) {
     http_response_code(500);

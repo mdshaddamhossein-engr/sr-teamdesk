@@ -1,95 +1,62 @@
--- phpMyAdmin SQL Dump
--- version 4.9.1
--- https://www.phpmyadmin.net/
---
--- Host: 127.0.0.1
--- Generation Time: Oct 21, 2024 at 04:24 PM
--- Server version: 10.4.8-MariaDB
--- PHP Version: 7.1.32
+-- SR TeamDesk starter schema. Safe demo data only; admin accounts are created at setup.
+CREATE DATABASE IF NOT EXISTS sr_teamdesk
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE sr_teamdesk;
 
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-SET AUTOCOMMIT = 0;
-START TRANSACTION;
-SET time_zone = "+00:00";
+CREATE TABLE departments (
+  department_id int NOT NULL AUTO_INCREMENT,
+  name varchar(120) NOT NULL,
+  manager_employee_id int DEFAULT NULL,
+  created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (department_id),
+  UNIQUE KEY departments_name_unique (name),
+  KEY departments_manager_idx (manager_employee_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE employees (
+  employee_id int NOT NULL AUTO_INCREMENT,
+  name varchar(160) NOT NULL,
+  email varchar(190) NOT NULL,
+  department_id int DEFAULT NULL,
+  phone_number varchar(40) NOT NULL DEFAULT '',
+  address varchar(255) NOT NULL DEFAULT '',
+  img_url varchar(255) NOT NULL DEFAULT '',
+  status enum('active','inactive') NOT NULL DEFAULT 'active',
+  created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (employee_id),
+  UNIQUE KEY employees_email_unique (email),
+  KEY employees_department_status_idx (department_id, status),
+  CONSTRAINT employees_department_fk FOREIGN KEY (department_id)
+    REFERENCES departments (department_id) ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
+ALTER TABLE departments
+  ADD CONSTRAINT departments_manager_fk FOREIGN KEY (manager_employee_id)
+    REFERENCES employees (employee_id) ON UPDATE CASCADE ON DELETE SET NULL;
 
---
--- Database: `employees_department`
---
+CREATE TABLE users (
+  user_id int NOT NULL AUTO_INCREMENT,
+  employee_id int DEFAULT NULL,
+  name varchar(160) NOT NULL,
+  email varchar(190) NOT NULL,
+  password_hash varchar(255) NOT NULL,
+  role enum('super_admin','department_manager','employee') NOT NULL DEFAULT 'employee',
+  status enum('active','inactive') NOT NULL DEFAULT 'active',
+  created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id),
+  UNIQUE KEY users_email_unique (email),
+  UNIQUE KEY users_employee_unique (employee_id),
+  KEY users_role_status_idx (role, status),
+  CONSTRAINT users_employee_fk FOREIGN KEY (employee_id)
+    REFERENCES employees (employee_id) ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- --------------------------------------------------------
-
---
--- Table structure for table `department`
---
-
-CREATE TABLE `department` (
-  `department_id` varchar(255) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `manager_id` varchar(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
---
--- Dumping data for table `department`
---
-
-INSERT INTO `department` (`department_id`, `name`, `manager_id`) VALUES
-('12001', 'Software Developer', '201'),
-('12002', 'Programmer', '202');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `employees`
---
-
-CREATE TABLE `employees` (
-  `employee_id` int(255) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `email` varchar(255) NOT NULL,
-  `department_id` varchar(255) NOT NULL,
-  `phone_number` varchar(255) NOT NULL,
-  `address` varchar(255) NOT NULL,
-  `img_url` varchar(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
---
--- Dumping data for table `employees`
---
-
-INSERT INTO `employees` (`employee_id`, `name`, `email`, `department_id`, `phone_number`, `address`, `img_url`) VALUES
-(1, 'Md Shaddam Hossein', 'mdshaddamhossein.cse@gmail.com', '12001', '01744882708', 'Rangpur', ''),
-(2, 'Saddam Khan', 'srsaddamkhanbd@gmail.com', '12002', '01842824782', 'Rangpur', 'sr-me.png'),
-(3, 'Sagor', 'sagor@gmail.com', '12003', '01912313734', 'Rangpur', ''),
-(4, 'Md Shaddam Hossein', 'srsaddamkhan@gmail.com', '12004', '01912313734', 'Rangpur', ''),
-(5, 'Md Sojon Ahmed', 'sojonsir@gmail.com', '12005', '01912313734', 'Rangpur', '');
-
---
--- Indexes for dumped tables
---
-
---
--- Indexes for table `employees`
---
-ALTER TABLE `employees`
-  ADD PRIMARY KEY (`employee_id`);
-
---
--- AUTO_INCREMENT for dumped tables
---
-
---
--- AUTO_INCREMENT for table `employees`
---
-ALTER TABLE `employees`
-  MODIFY `employee_id` int(255) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
-COMMIT;
-
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+INSERT INTO departments (name) VALUES
+  ('Engineering & Development'),
+  ('Product & UX Design'),
+  ('Quality Assurance'),
+  ('DevOps & Cloud Infrastructure'),
+  ('Data & Analytics'),
+  ('Sales & Client Success');

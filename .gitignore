@@ -22,3 +22,6 @@ Thumbs.db
 /uploads/*
 !/uploads/.htaccess
 !/uploads/.gitkeep
+
+# Legacy personal photo from the original local dataset
+/sr-images/sr-me.png

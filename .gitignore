@@ -1,0 +1,24 @@
+# Runtime logs and temporary files
+*.log
+*.tmp
+tmp/
+temp/
+
+# PHP dependencies (if Composer is added later)
+/vendor/
+
+# Local environment and editor files
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+*.swp
+*.swo
+Thumbs.db
+.DS_Store
+
+# Employee photos are runtime uploads; retain the upload protections and folder marker
+/uploads/*
+!/uploads/.htaccess
+!/uploads/.gitkeep
